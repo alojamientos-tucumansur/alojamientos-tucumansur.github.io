@@ -11,6 +11,9 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Qm78HsGJ3CIJ_JZWzZqaIg_gyC7Mgoq
 const TABLA_ALOJAMIENTOS = 'alojamientos';
 const BUCKET_FOTOS = 'fotos-alojamientos';
 
+// EDITAR AQUÍ: WhatsApp del administrador para recibir solicitudes de actualización de propietarios (549 + código de área, sin 0 ni 15)
+const ADMIN_WHATSAPP = '5493865000000';
+
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 // 2. COORDENADAS DE REFERENCIA GEOGRÁFICA EN CAPITÁN CÁCERES
@@ -116,6 +119,14 @@ function armarLinkWhatsapp(item) {
     const modConsulta = (filtroMod && filtroMod !== 'Todas') ? filtroMod : (item.modalidad || 'Puerta Franca');
     const mensaje = `Hola${item.propietario_nombre ? ' ' + item.propietario_nombre : ''}! Vi tu publicación "${item.titulo}" (${item.localidad}) en la Guía de Alojamientos — Tucumán Sur y quería consultar disponibilidad y condiciones para ${modConsulta}.`;
     return `https://wa.me/${num}?text=${encodeURIComponent(mensaje)}`;
+}
+
+function armarLinkSolicitudModificacion(item) {
+    const adminNum = normalizarTelefonoWhatsapp(ADMIN_WHATSAPP);
+    const urlBase = window.location.origin + window.location.pathname;
+    const linkDirecto = `${urlBase}?aloj=${encodeURIComponent(item.id)}`;
+    const mensaje = `Hola! Soy propietario/a de la publicación "${item.titulo}" (ID: ${item.id}) en la Guía de Alojamientos — Tucumán Sur y quiero solicitar una actualización de datos (precio, camas disponibles o fotos).\nEnlace: ${linkDirecto}`;
+    return `https://wa.me/${adminNum}?text=${encodeURIComponent(mensaje)}`;
 }
 
 function calcularDistanciaInstripepiKm(lat, lng) {
@@ -730,6 +741,7 @@ function renderizarVista() {
         const plazasTot = Number(item.plazas_totales ?? 0);
         const distTexto = calcularDistanciaInstripepiTexto(item.latitud, item.longitud);
         const wspHref = armarLinkWhatsapp(item);
+        const modifHref = armarLinkSolicitudModificacion(item);
         const rutaGmapsHref = armarLinkGoogleMapsRuta(item.latitud, item.longitud);
         const precioFmt = formatearPrecioTarjeta(item.precio_estimado);
 
@@ -838,6 +850,12 @@ function renderizarVista() {
                         <i class="fa-solid fa-share-nodes"></i>
                     </button>
                 </div>
+
+                <div class="card-owner-update-row">
+                    <a href="${esc(modifHref)}" target="_blank" rel="noopener noreferrer" class="card-owner-update-link" data-action="owner-update">
+                        <i class="fa-solid fa-pen-to-square"></i> ¿Sos el dueño? Pedir actualización
+                    </a>
+                </div>
             </div>
         `;
 
@@ -846,7 +864,7 @@ function renderizarVista() {
             const actionEl = ev.target.closest('[data-action]');
             const action = actionEl ? actionEl.getAttribute('data-action') : null;
 
-            if (action === 'whatsapp' || action === 'directions') {
+            if (action === 'whatsapp' || action === 'directions' || action === 'owner-update') {
                 ev.stopPropagation();
                 return;
             }
@@ -918,6 +936,12 @@ function renderizarVista() {
                                 <i class="fa-solid fa-diamond-turn-right"></i> Ruta
                             </a>
                         ` : ''}
+                    </div>
+                    <div style="margin-top:6px; text-align:right;">
+                        <a href="${esc(modifHref)}" target="_blank" rel="noopener noreferrer"
+                           style="font-size:10.5px; color:#94a3b8; text-decoration:none;">
+                            <i class="fa-solid fa-pen-to-square"></i> ¿Sos el dueño? Pedir actualización
+                        </a>
                     </div>
                 </div>
             `);
@@ -1033,13 +1057,22 @@ function cambiarVistaMobile(modo) {
 }
 
 // ============================================================================
-// 6. LIGHTBOX DE FOTOS
+// 6. LIGHTBOX DE FOTOS Y CONTROL DE SCROLL DE MODALES
 // ============================================================================
+function liberarScrollBody() {
+    const pubAbierto = document.getElementById('modalPublicar')?.classList.contains('open');
+    const lbAbierto = document.getElementById('lightboxModal')?.classList.contains('open');
+    if (!pubAbierto && !lbAbierto) {
+        document.body.classList.remove('modal-open');
+    }
+}
+
 function abrirLightbox(fotos, idxInicial = 0) {
     lightboxFotos = fotos;
     lightboxIdx = idxInicial;
     actualizarLightboxDOM();
     document.getElementById('lightboxModal')?.classList.add('open');
+    document.body.classList.add('modal-open');
 }
 
 function actualizarLightboxDOM() {
@@ -1055,6 +1088,7 @@ function actualizarLightboxDOM() {
 
 function cerrarLightbox() {
     document.getElementById('lightboxModal')?.classList.remove('open');
+    liberarScrollBody();
 }
 
 // ============================================================================
@@ -1064,6 +1098,7 @@ function abrirModalPublicar() {
     const modal = document.getElementById('modalPublicar');
     if (!modal) return;
     modal.classList.add('open');
+    document.body.classList.add('modal-open');
 
     setTimeout(() => {
         inicializarORefrescarPickerMap();
@@ -1072,6 +1107,7 @@ function abrirModalPublicar() {
 
 function cerrarModalPublicar() {
     document.getElementById('modalPublicar')?.classList.remove('open');
+    liberarScrollBody();
 }
 
 function inicializarORefrescarPickerMap() {
@@ -1514,5 +1550,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     document.getElementById('lightboxModal')?.addEventListener('click', (e) => {
         if (e.target.id === 'lightboxModal') cerrarLightbox();
+    });
+    document.getElementById('modalPublicar')?.addEventListener('click', (e) => {
+        if (e.target.id === 'modalPublicar') cerrarModalPublicar();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            cerrarModalPublicar();
+            cerrarLightbox();
+        }
     });
 });

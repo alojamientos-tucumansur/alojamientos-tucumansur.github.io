@@ -51,10 +51,18 @@ html, body {
     overflow: hidden;
 }
 
-body.scrollable-page {
-    overflow: auto;
+html.scrollable-page,
+body.scrollable-page,
+html:has(body.scrollable-page) {
+    overflow-y: auto;
+    overflow-x: hidden;
     height: auto;
     min-height: 100vh;
+    -webkit-overflow-scrolling: touch;
+}
+
+body.modal-open {
+    overflow: hidden !important;
 }
 
 button, input, select, textarea {
@@ -70,6 +78,7 @@ a {
 #app {
     display: flex;
     flex-direction: column;
+    height: 100vh;
     height: 100dvh;
     width: 100%;
     overflow: hidden;
@@ -260,6 +269,7 @@ a {
     flex-direction: column;
     height: 100%;
     min-height: 0;
+    overflow: hidden;
     z-index: 20;
     box-shadow: 6px 0 20px rgba(0, 0, 0, 0.45);
 }
@@ -468,12 +478,15 @@ a {
     flex: 1 1 0;
     min-height: 0;
     overflow-y: auto;
+    overflow-x: hidden;
     padding: 10px;
     display: flex;
     flex-direction: column;
     gap: 10px;
     background: var(--bg-main);
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
 }
 
 .cards-list::-webkit-scrollbar {
@@ -876,6 +889,30 @@ a {
     background: rgba(6, 78, 59, 0.9);
     border-color: #34d399;
     color: #6ee7b7;
+}
+
+.card-owner-update-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1px;
+}
+
+.card-owner-update-link {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 4px;
+    border-radius: 4px;
+    transition: color 0.15s ease;
+}
+
+.card-owner-update-link:hover {
+    color: var(--accent-gold);
+    text-decoration: underline;
 }
 
 .community-footer-scroll {

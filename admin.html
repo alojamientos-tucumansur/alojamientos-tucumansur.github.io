@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="scrollable-page">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <!-- Estilos Base Compartidos -->
-    <link rel="stylesheet" href="styles.css?v=1.5">
+    <link rel="stylesheet" href="styles.css?v=1.6">
 
     <style>
         .admin-shell {
@@ -279,6 +279,8 @@
         .btn-act.delete   { background: rgba(127, 29, 29, 0.85); border-color: #ef4444; color: #fecaca; margin-left: auto; }
         .btn-act.wsp      { background: rgba(22, 163, 74, 0.2); border-color: #22c55e; color: #86efac; }
         .btn-act.maplink  { background: #1e293b; border-color: #475569; color: #cbd5e1; }
+        .btn-act.edit     { background: rgba(245, 158, 11, 0.16); border-color: #fbbf24; color: #fef08a; }
+        .btn-act.edit:hover { background: #d97706; color: #fff; }
 
         @media (max-width: 780px) {
             .mod-card {
@@ -404,11 +406,170 @@
         </div>
     </main>
 
+    <!-- MODAL EDITAR ALOJAMIENTO -->
+    <div class="modal-overlay" id="modalEditarAdmin" role="dialog" aria-modal="true" aria-labelledby="tituloModalEditarAdmin">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2 id="tituloModalEditarAdmin">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    Editar Alojamiento
+                </h2>
+                <button type="button" class="btn-modal-close" id="btnCerrarEditarAdmin" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="formEditarAdmin" class="modal-body" autocomplete="off">
+                <input type="hidden" id="editId">
+
+                <div class="form-section-box">
+                    <div class="form-section-title">
+                        <i class="fa-solid fa-address-card"></i> 1. Datos Principales y Contacto
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="field-group">
+                            <label for="editTitulo">Título <span class="req">*</span></label>
+                            <input type="text" id="editTitulo" class="field-input" required maxlength="120">
+                        </div>
+                        <div class="field-group">
+                            <label for="editPropietario">Anfitrión / Propietario <span class="req">*</span></label>
+                            <input type="text" id="editPropietario" class="field-input" required maxlength="90">
+                        </div>
+                    </div>
+
+                    <div class="form-grid-3">
+                        <div class="field-group">
+                            <label for="editWhatsapp">WhatsApp <span class="req">*</span></label>
+                            <input type="tel" id="editWhatsapp" class="field-input" required maxlength="30">
+                        </div>
+                        <div class="field-group">
+                            <label for="editLocalidad">Localidad <span class="req">*</span></label>
+                            <select id="editLocalidad" class="field-select" required>
+                                <option value="Capitán Cáceres">Capitán Cáceres</option>
+                                <option value="El Cercado">El Cercado</option>
+                                <option value="Sargento Moya">Sargento Moya</option>
+                                <option value="Los Sosa">Los Sosa</option>
+                                <option value="Monteros">Monteros</option>
+                                <option value="Santa Lucía">Santa Lucía</option>
+                                <option value="Acheral">Acheral</option>
+                                <option value="Concepción">Concepción</option>
+                                <option value="Alto Verde">Alto Verde</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label for="editPrecio">Precio y referencia <span class="req">*</span></label>
+                            <input type="text" id="editPrecio" class="field-input" required maxlength="80" placeholder="Ej: $200.000 / mes (ref. 2026)">
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="editDireccion">Dirección o referencia <span class="req">*</span></label>
+                        <input type="text" id="editDireccion" class="field-input" required maxlength="180">
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="field-group">
+                            <label for="editLatitud">Latitud <span class="req">*</span></label>
+                            <input type="number" step="any" id="editLatitud" class="field-input" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="editLongitud">Longitud <span class="req">*</span></label>
+                            <input type="number" step="any" id="editLongitud" class="field-input" required>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="field-group">
+                            <label for="editModalidad">Modalidad <span class="req">*</span></label>
+                            <select id="editModalidad" class="field-select" required>
+                                <option value="Puerta Franca">Puerta Franca</option>
+                                <option value="Previo al ingreso">Previo al ingreso</option>
+                                <option value="Mensual">Mensual</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label for="editGenero">Género <span class="req">*</span></label>
+                            <select id="editGenero" class="field-select" required>
+                                <option value="Mixto">Mixto</option>
+                                <option value="Varones">Varones</option>
+                                <option value="Mujeres">Mujeres</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="field-group">
+                            <label for="editPlazasDisp">Plazas disponibles <span class="req">*</span></label>
+                            <input type="number" id="editPlazasDisp" class="field-input" required min="0" max="100">
+                        </div>
+                        <div class="field-group">
+                            <label for="editPlazasTot">Plazas totales <span class="req">*</span></label>
+                            <input type="number" id="editPlazasTot" class="field-input" required min="1" max="100">
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="editDescripcion">Descripción</label>
+                        <textarea id="editDescripcion" class="field-textarea" rows="3" maxlength="800"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-section-box">
+                    <div class="form-section-title">
+                        <i class="fa-solid fa-list-check"></i> 2. Servicios
+                    </div>
+                    <div class="services-check-grid">
+                        <label class="srv-check-item">
+                            <input type="checkbox" id="editChkDejaRopa">
+                            <span><i class="fa-solid fa-shirt" style="color:#34d399;"></i> Deja ropa L-V</span>
+                        </label>
+                        <label class="srv-check-item">
+                            <input type="checkbox" id="editChkLavarropas">
+                            <span><i class="fa-solid fa-soap" style="color:#38bdf8;"></i> Lavarropas</span>
+                        </label>
+                        <label class="srv-check-item">
+                            <input type="checkbox" id="editChkMadrugada">
+                            <span><i class="fa-solid fa-clock" style="color:#fbbf24;"></i> Acceso madrugada</span>
+                        </label>
+                        <label class="srv-check-item">
+                            <input type="checkbox" id="editChkWifi">
+                            <span><i class="fa-solid fa-wifi" style="color:#a78bfa;"></i> Wi-Fi</span>
+                        </label>
+                        <label class="srv-check-item">
+                            <input type="checkbox" id="editChkAire">
+                            <span><i class="fa-solid fa-fan" style="color:#7dd3fc;"></i> Aire / Ventilador</span>
+                        </label>
+                        <label class="srv-check-item">
+                            <input type="checkbox" id="editChkCochera">
+                            <span><i class="fa-solid fa-motorcycle" style="color:#fcd34d;"></i> Cochera</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="private-verification-box">
+                    <div class="form-section-title" style="color: #7dd3fc;">
+                        <i class="fa-solid fa-user-lock"></i> 3. Nota Privada de Verificación
+                    </div>
+                    <input type="text" id="editDatoPrivado" class="field-input" maxlength="300" placeholder="Nota interna de verificación">
+                </div>
+            </form>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" id="btnCancelarEditarAdmin">Cancelar</button>
+                <button type="submit" form="formEditarAdmin" class="btn-primary-submit" id="btnGuardarEditarAdmin">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Guardar cambios</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- VISOR DE FOTO AMPLIADA -->
-    <div class="lightbox-overlay" id="adminLightbox" onclick="if(event.target===this) this.classList.remove('open')">
+    <div class="lightbox-overlay" id="adminLightbox" onclick="if(event.target===this) cerrarAdminLightbox()">
         <img src="" alt="Vista previa" class="lightbox-img" id="adminLightboxImg">
         <div class="lightbox-controls">
-            <button type="button" class="btn-secondary" onclick="document.getElementById('adminLightbox').classList.remove('open')">
+            <button type="button" class="btn-secondary" onclick="cerrarAdminLightbox()">
                 <i class="fa-solid fa-xmark"></i> Cerrar
             </button>
         </div>
@@ -687,6 +848,10 @@
                                 <i class="fa-solid fa-location-dot"></i> Pin GPS
                             </a>
 
+                            <button type="button" class="btn-act edit" data-act="editar">
+                                <i class="fa-solid fa-pen-to-square"></i> Editar
+                            </button>
+
                             <button type="button" class="btn-act delete" data-act="eliminar">
                                 <i class="fa-solid fa-trash-can"></i> Eliminar
                             </button>
@@ -699,6 +864,7 @@
                     img.addEventListener('click', () => {
                         document.getElementById('adminLightboxImg').src = img.getAttribute('data-zoom');
                         document.getElementById('adminLightbox').classList.add('open');
+                        document.body.classList.add('modal-open');
                     });
                 });
 
@@ -709,6 +875,7 @@
                     const nuevoValor = !item.verificado;
                     actualizarCampos(item.id, { verificado: nuevoValor }, nuevoValor ? 'Alojamiento marcado como Verificado.' : 'Se quitó la marca de Verificado.');
                 });
+                card.querySelector('[data-act="editar"]')?.addEventListener('click', () => abrirModalEditar(item));
                 card.querySelector('[data-act="eliminar"]')?.addEventListener('click', () => eliminarPublicacion(item));
 
                 cont.appendChild(card);
@@ -768,6 +935,147 @@
                 mostrarToast('Error al eliminar: ' + (err.message || 'Error RLS'), 'error');
             }
         }
+
+        // ==================== MODAL EDITAR Y LIGHTBOX ====================
+        function liberarScrollBodyAdmin() {
+            const modalAbierto = document.getElementById('modalEditarAdmin')?.classList.contains('open');
+            const lbAbierto = document.getElementById('adminLightbox')?.classList.contains('open');
+            if (!modalAbierto && !lbAbierto) {
+                document.body.classList.remove('modal-open');
+            }
+        }
+
+        function cerrarAdminLightbox() {
+            document.getElementById('adminLightbox')?.classList.remove('open');
+            liberarScrollBodyAdmin();
+        }
+
+        function abrirModalEditar(item) {
+            document.getElementById('editId').value = item.id;
+            document.getElementById('editTitulo').value = item.titulo || '';
+            document.getElementById('editPropietario').value = item.propietario_nombre || '';
+            document.getElementById('editWhatsapp').value = item.whatsapp || '';
+
+            const selLoc = document.getElementById('editLocalidad');
+            if (item.localidad && !Array.from(selLoc.options).some(o => o.value === item.localidad)) {
+                const opt = document.createElement('option');
+                opt.value = item.localidad;
+                opt.textContent = item.localidad;
+                selLoc.appendChild(opt);
+            }
+            selLoc.value = item.localidad || 'Capitán Cáceres';
+
+            document.getElementById('editPrecio').value = item.precio_estimado || '';
+            document.getElementById('editDireccion').value = item.direccion_referencia || '';
+            document.getElementById('editLatitud').value = item.latitud ?? '';
+            document.getElementById('editLongitud').value = item.longitud ?? '';
+            document.getElementById('editModalidad').value = item.modalidad || 'Puerta Franca';
+            document.getElementById('editGenero').value = item.genero || 'Mixto';
+            document.getElementById('editPlazasDisp').value = Number(item.plazas_disponibles ?? 0);
+            document.getElementById('editPlazasTot').value = Math.max(1, Number(item.plazas_totales ?? 1));
+            document.getElementById('editDescripcion').value = item.descripcion || '';
+
+            document.getElementById('editChkDejaRopa').checked = Boolean(item.deja_ropa_lv);
+            document.getElementById('editChkLavarropas').checked = Boolean(item.tiene_lavarropas);
+            document.getElementById('editChkMadrugada').checked = Boolean(item.acceso_madrugada);
+            document.getElementById('editChkWifi').checked = Boolean(item.tiene_wifi);
+            document.getElementById('editChkAire').checked = Boolean(item.tiene_aire_ventilador);
+            document.getElementById('editChkCochera').checked = Boolean(item.tiene_cochera);
+            document.getElementById('editDatoPrivado').value = item.dato_verificacion_privado || '';
+
+            document.getElementById('modalEditarAdmin').classList.add('open');
+            document.body.classList.add('modal-open');
+        }
+
+        function cerrarModalEditar() {
+            document.getElementById('modalEditarAdmin')?.classList.remove('open');
+            liberarScrollBodyAdmin();
+        }
+
+        document.getElementById('btnCerrarEditarAdmin').addEventListener('click', cerrarModalEditar);
+        document.getElementById('btnCancelarEditarAdmin').addEventListener('click', cerrarModalEditar);
+        document.getElementById('modalEditarAdmin').addEventListener('click', (e) => {
+            if (e.target.id === 'modalEditarAdmin') cerrarModalEditar();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                cerrarModalEditar();
+                cerrarAdminLightbox();
+            }
+        });
+
+        document.getElementById('formEditarAdmin').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const idRaw = document.getElementById('editId').value;
+            const id = /^\d+$/.test(idRaw) ? Number(idRaw) : idRaw;
+            const btn = document.getElementById('btnGuardarEditarAdmin');
+
+            const plazasDisp = Math.max(0, parseInt(document.getElementById('editPlazasDisp').value, 10) || 0);
+            const plazasTot = Math.max(plazasDisp, parseInt(document.getElementById('editPlazasTot').value, 10) || 1);
+            const latitud = parseFloat(document.getElementById('editLatitud').value);
+            const longitud = parseFloat(document.getElementById('editLongitud').value);
+            const wspDigits = normalizarWsp(document.getElementById('editWhatsapp').value);
+
+            if (!Number.isFinite(latitud) || !Number.isFinite(longitud)) {
+                mostrarToast('Ingresá coordenadas válidas de latitud y longitud.', 'error');
+                return;
+            }
+            if (wspDigits.length < 10) {
+                mostrarToast('Ingresá un número de WhatsApp válido.', 'error');
+                return;
+            }
+
+            const cambios = {
+                titulo: document.getElementById('editTitulo').value.trim(),
+                propietario_nombre: document.getElementById('editPropietario').value.trim(),
+                whatsapp: wspDigits,
+                localidad: document.getElementById('editLocalidad').value,
+                precio_estimado: document.getElementById('editPrecio').value.trim(),
+                direccion_referencia: document.getElementById('editDireccion').value.trim(),
+                latitud,
+                longitud,
+                modalidad: document.getElementById('editModalidad').value,
+                genero: document.getElementById('editGenero').value,
+                plazas_disponibles: plazasDisp,
+                plazas_totales: plazasTot,
+                descripcion: document.getElementById('editDescripcion').value.trim(),
+                deja_ropa_lv: document.getElementById('editChkDejaRopa').checked,
+                tiene_lavarropas: document.getElementById('editChkLavarropas').checked,
+                acceso_madrugada: document.getElementById('editChkMadrugada').checked,
+                tiene_wifi: document.getElementById('editChkWifi').checked,
+                tiene_aire_ventilador: document.getElementById('editChkAire').checked,
+                tiene_cochera: document.getElementById('editChkCochera').checked,
+                dato_verificacion_privado: document.getElementById('editDatoPrivado').value.trim()
+            };
+
+            btn.disabled = true;
+            const htmlOrig = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
+
+            try {
+                const { error } = await supabaseAdmin
+                    .from(TABLA_ALOJAMIENTOS)
+                    .update(cambios)
+                    .eq('id', id);
+
+                if (error) throw error;
+
+                const idx = registrosAdmin.findIndex(r => String(r.id) === String(id));
+                if (idx !== -1) {
+                    registrosAdmin[idx] = { ...registrosAdmin[idx], ...cambios };
+                }
+                actualizarKPIs();
+                renderizarListaAdmin();
+                cerrarModalEditar();
+                mostrarToast('Alojamiento actualizado correctamente.');
+            } catch (err) {
+                console.error(err);
+                mostrarToast('No se pudieron guardar los cambios: ' + (err.message || 'Error RLS'), 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = htmlOrig;
+            }
+        });
 
         // Eventos barra de herramientas
         document.querySelectorAll('.status-tab-btn').forEach(btn => {
