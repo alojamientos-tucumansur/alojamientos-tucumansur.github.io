@@ -12,7 +12,7 @@ const TABLA_ALOJAMIENTOS = 'alojamientos';
 const BUCKET_FOTOS = 'fotos-alojamientos';
 
 // EDITAR AQUÍ: WhatsApp del administrador para recibir solicitudes de actualización de propietarios (549 + código de área, sin 0 ni 15)
-const ADMIN_WHATSAPP = '5493865000000';
+const ADMIN_WHATSAPP = '5493813310562';
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
