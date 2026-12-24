@@ -1,0 +1,79 @@
+[
+  {
+    "localidad": "Capitán Cáceres",
+    "direccion_referencia": "Casco Urbano / Frente a Plaza e INSTRIPEPI",
+    "latitud": -27.1905,
+    "longitud": -65.6068,
+    "cantidad_referencias": 15
+  },
+  {
+    "localidad": "El Cercado",
+    "direccion_referencia": "Corredor Ruta Prov. 325 (Km 4 a Km 8 y Zona Polideportivo)",
+    "latitud": -27.1812,
+    "longitud": -65.564,
+    "cantidad_referencias": 14
+  },
+  {
+    "localidad": "Capitán Cáceres",
+    "direccion_referencia": "Ruta Prov. 325 Km 10 (Acceso y Zona Comercial)",
+    "latitud": -27.1897,
+    "longitud": -65.6022,
+    "cantidad_referencias": 13
+  },
+  {
+    "localidad": "Capitán Cáceres",
+    "direccion_referencia": "Ruta Prov. 325 Km 11 y Sector Yacuchina",
+    "latitud": -27.1901,
+    "longitud": -65.6108,
+    "cantidad_referencias": 12
+  },
+  {
+    "localidad": "Monteros",
+    "direccion_referencia": "Sector Sur / Calle Ing. Sortheix",
+    "latitud": -27.1797,
+    "longitud": -65.5062,
+    "cantidad_referencias": 12
+  },
+  {
+    "localidad": "Capitán Cáceres",
+    "direccion_referencia": "Sector Calle Paralela al Zanjón",
+    "latitud": -27.1921,
+    "longitud": -65.6069,
+    "cantidad_referencias": 10
+  },
+  {
+    "localidad": "Monteros",
+    "direccion_referencia": "Zona Centro y Terminal (Rivadavia, Alem, Paraguay y Congreso)",
+    "latitud": -27.167,
+    "longitud": -65.4952,
+    "cantidad_referencias": 7
+  },
+  {
+    "localidad": "Santa Lucía",
+    "direccion_referencia": "Zona Urbana / Pasaje 12 de Octubre",
+    "latitud": -27.0958,
+    "longitud": -65.5364,
+    "cantidad_referencias": 7
+  },
+  {
+    "localidad": "Monteros",
+    "direccion_referencia": "Loteo Los Álamos / Zona Club Monteros Vóley (Salida RP 325)",
+    "latitud": -27.1799,
+    "longitud": -65.5186,
+    "cantidad_referencias": 6
+  },
+  {
+    "localidad": "Monteros",
+    "direccion_referencia": "Barrio 26 de Enero / Barrio Lapacho (Zona Plaza Los Inmigrantes)",
+    "latitud": -27.1786,
+    "longitud": -65.5038,
+    "cantidad_referencias": 6
+  },
+  {
+    "localidad": "Monteros",
+    "direccion_referencia": "Paraje Yonopongo (Zona Rural Sur Monteros)",
+    "latitud": -27.2171,
+    "longitud": -65.4948,
+    "cantidad_referencias": 6
+  }
+]

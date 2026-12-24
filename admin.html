@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración — Guía de Alojamientos — Tucumán Sur</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta property="og:title" content="Administración — Guía de Alojamientos — Tucumán Sur">
+    <meta property="og:url" content="https://alojamientos-tucumansur.github.io/admin.html">
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Estilos Base Compartidos -->
+    <link rel="stylesheet" href="styles.css?v=1.5">
+
+    <style>
+        .admin-shell {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 18px 14px 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Tarjeta Login Supabase Auth */
+        .auth-wrapper {
+            min-height: calc(100dvh - 80px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+            background: #131c31;
+            border: 1px solid var(--border-light);
+            border-top: 3px solid var(--accent-gold);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .auth-card h2 {
+            font-size: 17px;
+            font-weight: 800;
+            text-align: center;
+            color: #fff;
+        }
+
+        .auth-card p {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        /* KPIs Superiores */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 10px;
+        }
+
+        .kpi-tile {
+            background: #131d31;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .kpi-tile:hover {
+            border-color: var(--border-light);
+            transform: translateY(-1px);
+        }
+
+        .kpi-tile.active-tab {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35);
+        }
+
+        .kpi-tile .num {
+            font-size: 22px;
+            font-weight: 900;
+            line-height: 1.1;
+        }
+
+        .kpi-tile .lbl {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+
+        /* Barra de filtros admin */
+        .admin-toolbar {
+            background: #111c33;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .status-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .status-tab-btn {
+            background: #1a263e;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 6px 11px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .status-tab-btn.active {
+            background: var(--accent-green);
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+        /* Tarjetas de moderación */
+        .admin-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .mod-card {
+            background: #152036;
+            border: 1px solid var(--border-color);
+            border-left: 4px solid #64748b;
+            border-radius: var(--radius-md);
+            padding: 14px;
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            gap: 14px;
+        }
+
+        .mod-card.est-pendiente { border-left-color: #f59e0b; }
+        .mod-card.est-aprobado  { border-left-color: #10b981; }
+        .mod-card.est-pausado   { border-left-color: #94a3b8; opacity: 0.88; }
+
+        .mod-photos {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            align-content: start;
+        }
+
+        .mod-photos img {
+            width: 100%;
+            height: 78px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--border-light);
+            cursor: pointer;
+        }
+
+        .mod-no-photos {
+            grid-column: span 2;
+            height: 110px;
+            background: #0d1526;
+            border: 1px dashed var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 11.5px;
+            gap: 4px;
+        }
+
+        .mod-content {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .mod-top-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .status-badge {
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-badge.pendiente { background: rgba(245, 158, 11, 0.2); border: 1px solid #f59e0b; color: #fde68a; }
+        .status-badge.aprobado  { background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #6ee7b7; }
+        .status-badge.pausado   { background: rgba(148, 163, 184, 0.2); border: 1px solid #64748b; color: #cbd5e1; }
+
+        /* Caja destacada del dato privado de verificación */
+        .private-secret-box {
+            background: rgba(30, 58, 138, 0.28);
+            border: 1px solid rgba(56, 189, 248, 0.55);
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 12.5px;
+            color: #e0f2fe;
+        }
+
+        .private-secret-box .secret-title {
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #fbbf24;
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .mod-actions-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px;
+            padding-top: 6px;
+            border-top: 1px solid rgba(51, 65, 85, 0.6);
+        }
+
+        .btn-act {
+            padding: 6px 11px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid transparent;
+            text-decoration: none;
+            transition: all 0.15s;
+        }
+
+        .btn-act:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-act.approve  { background: #059669; border-color: #34d399; color: #fff; }
+        .btn-act.verify   { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+        .btn-act.unverify { background: #1e293b; border-color: #38bdf8; color: #bae6fd; }
+        .btn-act.pause    { background: #78350f; border-color: #f59e0b; color: #fef3c7; }
+        .btn-act.delete   { background: rgba(127, 29, 29, 0.85); border-color: #ef4444; color: #fecaca; margin-left: auto; }
+        .btn-act.wsp      { background: rgba(22, 163, 74, 0.2); border-color: #22c55e; color: #86efac; }
+        .btn-act.maplink  { background: #1e293b; border-color: #475569; color: #cbd5e1; }
+
+        @media (max-width: 780px) {
+            .mod-card {
+                grid-template-columns: 1fr;
+            }
+            .btn-act.delete {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body class="scrollable-page">
+    <!-- CABECERA -->
+    <header class="top-header">
+        <div class="brand-box">
+            <span class="brand-badge"><i class="fa-solid fa-shield-halved"></i> ADMIN</span>
+            <div class="brand-titles">
+                <h1>Moderación — Guía de Alojamientos — Tucumán Sur</h1>
+                <p id="adminUserEmailLabel">Autenticación segura con Supabase Auth</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <a href="index.html" class="btn-inst-center" style="text-decoration:none;">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Volver a la Guía Pública</span>
+            </a>
+            <button type="button" class="btn-secondary" id="btnCerrarSesion" style="display:none; border-color:#ef4444; color:#fca5a5; padding:6px 10px;">
+                <i class="fa-solid fa-right-from-bracket"></i> Salir
+            </button>
+        </div>
+    </header>
+
+    <!-- VISTA 1: LOGIN SUPABASE AUTH -->
+    <section class="auth-wrapper" id="vistaLogin">
+        <form class="auth-card" id="formLoginAdmin" autocomplete="on">
+            <div style="text-align:center;">
+                <span style="display:inline-flex; width:48px; height:48px; border-radius:12px; background:rgba(20,83,45,0.6); border:1.5px solid var(--accent-gold); align-items:center; justify-content:center; color:var(--accent-gold); font-size:20px;">
+                    <i class="fa-solid fa-user-shield"></i>
+                </span>
+            </div>
+            <h2>Panel de Administración</h2>
+            <p>Ingresá con tu cuenta administradora de Supabase Auth para revisar datos privados de verificación y aprobar alquileres.</p>
+
+            <div class="field-group">
+                <label for="adminEmail">Correo electrónico</label>
+                <input type="email" id="adminEmail" class="field-input" required placeholder="admin@ejemplo.com" autocomplete="username">
+            </div>
+
+            <div class="field-group">
+                <label for="adminPassword">Contraseña</label>
+                <input type="password" id="adminPassword" class="field-input" required placeholder="••••••••" autocomplete="current-password">
+            </div>
+
+            <div id="loginErrorBox" style="display:none; background:rgba(127,29,29,0.75); border:1px solid #ef4444; color:#fecaca; padding:8px 10px; border-radius:6px; font-size:12px;"></div>
+
+            <button type="submit" class="btn-primary-submit" id="btnSubmitLogin" style="justify-content:center; padding:10px;">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span>Iniciar Sesión</span>
+            </button>
+        </form>
+    </section>
+
+    <!-- VISTA 2: TABLERO DE MODERACIÓN -->
+    <main class="admin-shell" id="vistaPanelAdmin" style="display:none;">
+        <!-- KPIs -->
+        <div class="kpi-grid">
+            <div class="kpi-tile" onclick="filtrarPorEstado('pendiente')" id="kpiTilePendiente">
+                <div>
+                    <div class="lbl">Pendientes de Revisión</div>
+                    <div class="num" style="color:#fbbf24;" id="kpiPendientes">0</div>
+                </div>
+                <i class="fa-solid fa-hourglass-half" style="font-size:22px; color:#f59e0b;"></i>
+            </div>
+            <div class="kpi-tile" onclick="filtrarPorEstado('aprobado')" id="kpiTileAprobado">
+                <div>
+                    <div class="lbl">Publicados (Aprobados)</div>
+                    <div class="num" style="color:#34d399;" id="kpiAprobados">0</div>
+                </div>
+                <i class="fa-solid fa-circle-check" style="font-size:22px; color:#10b981;"></i>
+            </div>
+            <div class="kpi-tile" onclick="filtrarPorEstado('verificados')" id="kpiTileVerificados">
+                <div>
+                    <div class="lbl">Con Sello Verificado</div>
+                    <div class="num" style="color:#38bdf8;" id="kpiVerificados">0</div>
+                </div>
+                <i class="fa-solid fa-shield-halved" style="font-size:22px; color:#38bdf8;"></i>
+            </div>
+            <div class="kpi-tile" onclick="filtrarPorEstado('pausado')" id="kpiTilePausado">
+                <div>
+                    <div class="lbl">Pausados / Ocultos</div>
+                    <div class="num" style="color:#cbd5e1;" id="kpiPausados">0</div>
+                </div>
+                <i class="fa-solid fa-circle-pause" style="font-size:22px; color:#94a3b8;"></i>
+            </div>
+        </div>
+
+        <!-- Barra de filtros y búsqueda -->
+        <div class="admin-toolbar">
+            <div class="status-tabs">
+                <button type="button" class="status-tab-btn active" data-est="todos">Todos</button>
+                <button type="button" class="status-tab-btn" data-est="pendiente">⏳ Pendientes</button>
+                <button type="button" class="status-tab-btn" data-est="aprobado">✅ Aprobados</button>
+                <button type="button" class="status-tab-btn" data-est="pausado">⏸️ Pausados</button>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:8px; flex:1; max-width:380px;">
+                <div class="search-input-wrap" style="flex:1;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="search" id="adminFiltroTexto" placeholder="Buscar por título, propietario, WhatsApp o localidad...">
+                </div>
+                <button type="button" class="btn-secondary" id="btnRecargarAdmin" title="Actualizar listado">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Lista de publicaciones -->
+        <div class="admin-list" id="contenedorModeracion">
+            <div class="state-box">
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                <h3>Cargando publicaciones...</h3>
+            </div>
+        </div>
+    </main>
+
+    <!-- VISOR DE FOTO AMPLIADA -->
+    <div class="lightbox-overlay" id="adminLightbox" onclick="if(event.target===this) this.classList.remove('open')">
+        <img src="" alt="Vista previa" class="lightbox-img" id="adminLightboxImg">
+        <div class="lightbox-controls">
+            <button type="button" class="btn-secondary" onclick="document.getElementById('adminLightbox').classList.remove('open')">
+                <i class="fa-solid fa-xmark"></i> Cerrar
+            </button>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = 'https://udhobmrrtmgtxaifesxx.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Qm78HsGJ3CIJ_JZWzZqaIg_gyC7Mgoq';
+        const TABLA_ALOJAMIENTOS = 'alojamientos';
+        const BUCKET_FOTOS = 'fotos-alojamientos';
+
+        const supabaseAdmin = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+        let registrosAdmin = [];
+        let filtroEstadoActual = 'todos';
+
+        function esc(val) {
+            if (val === null || val === undefined) return '';
+            return String(val)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function mostrarToast(msg, tipo = 'ok') {
+            const cont = document.getElementById('toastContainer');
+            const div = document.createElement('div');
+            div.className = 'toast-msg' + (tipo === 'error' ? ' error' : '');
+            div.innerHTML = `<i class="fa-solid ${tipo === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${esc(msg)}</span>`;
+            cont.appendChild(div);
+            setTimeout(() => div.remove(), 4200);
+        }
+
+        function normalizarWsp(raw) {
+            let d = String(raw || '').replace(/\D+/g, '');
+            if (d.startsWith('0')) d = d.slice(1);
+            if (d.length === 10) d = '549' + d;
+            return d;
+        }
+
+        function extraerRutaStorageDesdeUrl(publicUrl) {
+            const marcador = `/object/public/${BUCKET_FOTOS}/`;
+            const idx = String(publicUrl || '').indexOf(marcador);
+            if (idx === -1) return null;
+            return decodeURIComponent(publicUrl.slice(idx + marcador.length));
+        }
+
+        // ==================== AUTENTICACIÓN ====================
+        async function verificarSesionActual() {
+            const { data: { session } } = await supabaseAdmin.auth.getSession();
+            actualizarInterfazPorSesion(session);
+        }
+
+        function actualizarInterfazPorSesion(session) {
+            const vistaLogin = document.getElementById('vistaLogin');
+            const vistaPanel = document.getElementById('vistaPanelAdmin');
+            const btnSalir = document.getElementById('btnCerrarSesion');
+            const lblEmail = document.getElementById('adminUserEmailLabel');
+
+            if (session && session.user) {
+                vistaLogin.style.display = 'none';
+                vistaPanel.style.display = 'flex';
+                btnSalir.style.display = 'inline-flex';
+                lblEmail.textContent = `Sesión activa: ${session.user.email}`;
+                cargarTodasLasPublicaciones();
+            } else {
+                vistaLogin.style.display = 'flex';
+                vistaPanel.style.display = 'none';
+                btnSalir.style.display = 'none';
+                lblEmail.textContent = 'Autenticación segura con Supabase Auth';
+            }
+        }
+
+        document.getElementById('formLoginAdmin').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('adminEmail').value.trim();
+            const password = document.getElementById('adminPassword').value;
+            const errBox = document.getElementById('loginErrorBox');
+            const btn = document.getElementById('btnSubmitLogin');
+
+            errBox.style.display = 'none';
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verificando...';
+
+            try {
+                const { data, error } = await supabaseAdmin.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                actualizarInterfazPorSesion(data.session);
+            } catch (err) {
+                errBox.textContent = 'Credenciales inválidas o usuario no autorizado (' + (err.message || 'Error Auth') + ').';
+                errBox.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> <span>Iniciar Sesión</span>';
+            }
+        });
+
+        document.getElementById('btnCerrarSesion').addEventListener('click', async () => {
+            await supabaseAdmin.auth.signOut();
+            actualizarInterfazPorSesion(null);
+        });
+
+        // ==================== CARGA Y RENDERIZADO ====================
+        async function cargarTodasLasPublicaciones() {
+            const cont = document.getElementById('contenedorModeracion');
+            try {
+                const { data, error } = await supabaseAdmin
+                    .from(TABLA_ALOJAMIENTOS)
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+                registrosAdmin = Array.isArray(data) ? data : [];
+                actualizarKPIs();
+                renderizarListaAdmin();
+            } catch (err) {
+                console.error(err);
+                cont.innerHTML = `
+                    <div class="state-box">
+                        <i class="fa-solid fa-triangle-exclamation" style="color:#f87171;"></i>
+                        <h3>Error al consultar publicaciones</h3>
+                        <p>${esc(err.message || 'Verificá las políticas RLS para usuarios autenticados en Supabase.')}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function actualizarKPIs() {
+            const pend = registrosAdmin.filter(r => r.estado === 'pendiente').length;
+            const apro = registrosAdmin.filter(r => r.estado === 'aprobado').length;
+            const paus = registrosAdmin.filter(r => r.estado === 'pausado').length;
+            const veri = registrosAdmin.filter(r => Boolean(r.verificado)).length;
+
+            document.getElementById('kpiPendientes').textContent = pend;
+            document.getElementById('kpiAprobados').textContent = apro;
+            document.getElementById('kpiPausados').textContent = paus;
+            document.getElementById('kpiVerificados').textContent = veri;
+        }
+
+        function filtrarPorEstado(nuevoEstado) {
+            filtroEstadoActual = (filtroEstadoActual === nuevoEstado && nuevoEstado !== 'todos') ? 'todos' : nuevoEstado;
+            document.querySelectorAll('.status-tab-btn').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-est') === filtroEstadoActual);
+            });
+            renderizarListaAdmin();
+        }
+
+        function renderizarListaAdmin() {
+            const cont = document.getElementById('contenedorModeracion');
+            const q = (document.getElementById('adminFiltroTexto').value || '').trim().toLowerCase();
+
+            const filtrados = registrosAdmin.filter(item => {
+                if (filtroEstadoActual === 'verificados') {
+                    if (!item.verificado) return false;
+                } else if (filtroEstadoActual !== 'todos' && item.estado !== filtroEstadoActual) {
+                    return false;
+                }
+
+                if (q) {
+                    const hay = [
+                        item.titulo, item.propietario_nombre, item.localidad,
+                        item.direccion_referencia, item.whatsapp, item.dato_verificacion_privado,
+                        item.modalidad, item.genero
+                    ].filter(Boolean).join(' ').toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (filtrados.length === 0) {
+                cont.innerHTML = `
+                    <div class="state-box">
+                        <i class="fa-solid fa-inbox"></i>
+                        <h3>No hay publicaciones en esta vista</h3>
+                        <p>No se encontraron registros para el filtro seleccionado.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            cont.innerHTML = '';
+
+            filtrados.forEach(item => {
+                const fotos = Array.isArray(item.fotos_urls) ? item.fotos_urls.filter(u => /^https:\/\//i.test(u)) : [];
+                const fecha = item.created_at ? new Date(item.created_at).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+                const wspNum = normalizarWsp(item.whatsapp);
+                const msgVerif = `Hola ${item.propietario_nombre || ''}! Te escribo desde la administración de la Guía de Alojamientos — Tucumán Sur para verificar tu publicación "${item.titulo}" antes de habilitarla.`;
+                const wspLink = `https://wa.me/${wspNum}?text=${encodeURIComponent(msgVerif)}`;
+                const gmapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.latitud + ',' + item.longitud)}`;
+
+                const serviciosLista = [
+                    item.deja_ropa_lv && 'Deja ropa L-V',
+                    item.tiene_lavarropas && 'Lavarropas',
+                    item.acceso_madrugada && 'Acceso madrugada',
+                    item.tiene_wifi && 'Wi-Fi',
+                    item.tiene_aire_ventilador && 'Aire/Ventilador',
+                    item.tiene_cochera && 'Cochera'
+                ].filter(Boolean);
+
+                const card = document.createElement('article');
+                card.className = `mod-card est-${esc(item.estado || 'pendiente')}`;
+
+                const fotosHtml = fotos.length > 0
+                    ? fotos.map(u => `<img src="${esc(u)}" alt="Foto" loading="lazy" data-zoom="${esc(u)}">`).join('')
+                    : `<div class="mod-no-photos"><i class="fa-regular fa-image" style="font-size:20px;"></i><span>Sin fotos adjuntas</span></div>`;
+
+                card.innerHTML = `
+                    <div class="mod-photos">${fotosHtml}</div>
+
+                    <div class="mod-content">
+                        <div class="mod-top-row">
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <span class="status-badge ${esc(item.estado)}">${esc(item.estado)}</span>
+                                ${item.verificado ? `<span class="badge-pill badge-verificado"><i class="fa-solid fa-shield-check"></i> Verificado</span>` : ''}
+                                <span style="font-size:12px; color:#94a3b8;"><i class="fa-regular fa-clock"></i> ${esc(fecha)}</span>
+                            </div>
+                            <span style="font-size:12.5px; font-weight:800; color:#34d399;">${esc(item.precio_estimado || 'A convenir')}</span>
+                        </div>
+
+                        <div>
+                            <h3 style="font-size:15.5px; font-weight:800; color:#fff;">${esc(item.titulo)}</h3>
+                            <div style="font-size:12.5px; color:#cbd5e1; margin-top:2px;">
+                                <strong>Localidad:</strong> ${esc(item.localidad)} •
+                                <strong>Dirección/Ref:</strong> ${esc(item.direccion_referencia || '-')} •
+                                <strong>Anfitrión:</strong> ${esc(item.propietario_nombre || '-')} •
+                                <strong>WhatsApp:</strong> ${esc(item.whatsapp)}
+                            </div>
+                            <div style="font-size:12px; color:#94a3b8; margin-top:3px;">
+                                <strong>Modalidad:</strong> ${esc(item.modalidad)} •
+                                <strong>Género:</strong> ${esc(item.genero)} •
+                                <strong>Plazas disp.:</strong> ${Number(item.plazas_disponibles ?? 0)} / ${Number(item.plazas_totales ?? 0)}
+                                ${serviciosLista.length ? ` • <strong>Servicios:</strong> ${esc(serviciosLista.join(', '))}` : ''}
+                            </div>
+                        </div>
+
+                        ${item.descripcion ? `<p style="font-size:12.5px; color:#cbd5e1; background:#0e1729; padding:8px 10px; border-radius:6px; border:1px solid #23314b;">${esc(item.descripcion)}</p>` : ''}
+
+                        <!-- DATO PRIVADO DE VERIFICACIÓN (SOLO VISIBLE EN ADMIN) -->
+                        <div class="private-secret-box">
+                            <div class="secret-title">
+                                <i class="fa-solid fa-user-lock"></i> Dato Privado de Verificación (Oculto al público)
+                            </div>
+                            <div>${esc(item.dato_verificacion_privado || 'Sin dato privado especificado')}</div>
+                        </div>
+
+                        <!-- ACCIONES EN 1 CLIC -->
+                        <div class="mod-actions-bar">
+                            ${item.estado !== 'aprobado' ? `
+                                <button type="button" class="btn-act approve" data-act="aprobar">
+                                    <i class="fa-solid fa-check"></i> Aprobar
+                                </button>
+                            ` : ''}
+
+                            <button type="button" class="btn-act ${item.verificado ? 'unverify' : 'verify'}" data-act="toggle-verificado">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                ${item.verificado ? 'Quitar Verificado' : 'Marcar Verificado'}
+                            </button>
+
+                            ${item.estado !== 'pausado' ? `
+                                <button type="button" class="btn-act pause" data-act="pausar">
+                                    <i class="fa-solid fa-pause"></i> Pausar
+                                </button>
+                            ` : ''}
+
+                            <a href="${esc(wspLink)}" target="_blank" rel="noopener noreferrer" class="btn-act wsp">
+                                <i class="fa-brands fa-whatsapp"></i> Validar WhatsApp
+                            </a>
+
+                            <a href="${esc(gmapsLink)}" target="_blank" rel="noopener noreferrer" class="btn-act maplink">
+                                <i class="fa-solid fa-location-dot"></i> Pin GPS
+                            </a>
+
+                            <button type="button" class="btn-act delete" data-act="eliminar">
+                                <i class="fa-solid fa-trash-can"></i> Eliminar
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                // Zoom de fotos
+                card.querySelectorAll('[data-zoom]').forEach(img => {
+                    img.addEventListener('click', () => {
+                        document.getElementById('adminLightboxImg').src = img.getAttribute('data-zoom');
+                        document.getElementById('adminLightbox').classList.add('open');
+                    });
+                });
+
+                // Botones de acción en 1 clic
+                card.querySelector('[data-act="aprobar"]')?.addEventListener('click', () => actualizarCampos(item.id, { estado: 'aprobado' }, 'Publicación aprobada y visible en la guía.'));
+                card.querySelector('[data-act="pausar"]')?.addEventListener('click', () => actualizarCampos(item.id, { estado: 'pausado' }, 'Publicación pausada (oculta al público).'));
+                card.querySelector('[data-act="toggle-verificado"]')?.addEventListener('click', () => {
+                    const nuevoValor = !item.verificado;
+                    actualizarCampos(item.id, { verificado: nuevoValor }, nuevoValor ? 'Alojamiento marcado como Verificado.' : 'Se quitó la marca de Verificado.');
+                });
+                card.querySelector('[data-act="eliminar"]')?.addEventListener('click', () => eliminarPublicacion(item));
+
+                cont.appendChild(card);
+            });
+        }
+
+        async function actualizarCampos(id, cambios, mensajeExito) {
+            try {
+                const { error } = await supabaseAdmin
+                    .from(TABLA_ALOJAMIENTOS)
+                    .update(cambios)
+                    .eq('id', id);
+
+                if (error) throw error;
+
+                const idx = registrosAdmin.findIndex(r => r.id === id);
+                if (idx !== -1) {
+                    registrosAdmin[idx] = { ...registrosAdmin[idx], ...cambios };
+                }
+                actualizarKPIs();
+                renderizarListaAdmin();
+                mostrarToast(mensajeExito);
+            } catch (err) {
+                console.error(err);
+                mostrarToast('No se pudo actualizar: ' + (err.message || 'Error RLS'), 'error');
+            }
+        }
+
+        async function eliminarPublicacion(item) {
+            if (!confirm(`¿Confirmás ELIMINAR definitivamente "${item.titulo}" (${item.localidad})?\nEsta acción no se puede deshacer.`)) {
+                return;
+            }
+
+            try {
+                // Intentar borrar imágenes asociadas del bucket para cuidar cuota gratuita
+                const rutas = (Array.isArray(item.fotos_urls) ? item.fotos_urls : [])
+                    .map(extraerRutaStorageDesdeUrl)
+                    .filter(Boolean);
+
+                if (rutas.length > 0) {
+                    await supabaseAdmin.storage.from(BUCKET_FOTOS).remove(rutas);
+                }
+
+                const { error } = await supabaseAdmin
+                    .from(TABLA_ALOJAMIENTOS)
+                    .delete()
+                    .eq('id', item.id);
+
+                if (error) throw error;
+
+                registrosAdmin = registrosAdmin.filter(r => r.id !== item.id);
+                actualizarKPIs();
+                renderizarListaAdmin();
+                mostrarToast('Publicación eliminada correctamente.');
+            } catch (err) {
+                console.error(err);
+                mostrarToast('Error al eliminar: ' + (err.message || 'Error RLS'), 'error');
+            }
+        }
+
+        // Eventos barra de herramientas
+        document.querySelectorAll('.status-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                filtroEstadoActual = btn.getAttribute('data-est');
+                document.querySelectorAll('.status-tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderizarListaAdmin();
+            });
+        });
+
+        document.getElementById('adminFiltroTexto').addEventListener('input', renderizarListaAdmin);
+        document.getElementById('btnRecargarAdmin').addEventListener('click', cargarTodasLasPublicaciones);
+
+        // Inicializar
+        verificarSesionActual();
+    </script>
+</body>
+</html>

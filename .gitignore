@@ -1,0 +1,12 @@
+# Ignorar archivos internos de contexto de Antigravity al subir al repositorio público de GitHub Pages
+HISTORIAL_Y_CONTEXTO.md
+AGENTS.md
+.DS_Store
+Thumbs.db
+
+# Ignorar planillas internas con datos personales de postulantes / planes de llamada y scripts SQL de carga
+*.xlsx
+*.xls
+*.csv
+*.sql
+LISTO_PARA_SUBIR_GITHUB/

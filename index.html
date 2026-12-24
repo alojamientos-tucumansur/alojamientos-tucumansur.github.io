@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Guía de Alojamientos — Tucumán Sur | Monteros, Capitán Cáceres y Concepción</title>
+    <meta name="description" content="Guía comunitaria independiente de alquileres y alojamientos en Monteros, Capitán Cáceres, El Cercado, Santa Lucía, Concepción y alrededores (Tucumán Sur).">
+    <link rel="canonical" href="https://alojamientos-tucumansur.github.io/">
+
+    <!-- Open Graph / Compartir en WhatsApp y Redes -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Guía de Alojamientos — Tucumán Sur">
+    <meta property="og:title" content="Guía de Alojamientos — Tucumán Sur">
+    <meta property="og:description" content="Espacio colaborativo de alquileres y alojamientos entre vecinos de Monteros, Capitán Cáceres, Concepción y alrededores.">
+    <meta property="og:url" content="https://alojamientos-tucumansur.github.io/">
+    <meta property="og:locale" content="es_AR">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Guía de Alojamientos — Tucumán Sur">
+    <meta name="twitter:description" content="Espacio colaborativo de alquileres y alojamientos en Monteros, Capitán Cáceres, Concepción y alrededores.">
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+
+    <!-- Estilos Principales -->
+    <link rel="stylesheet" href="styles.css?v=1.5">
+</head>
+<body>
+    <div id="app">
+        <!-- 1. CABECERA PRINCIPAL -->
+        <header class="top-header">
+            <div class="brand-box">
+                <span class="brand-badge"><i class="fa-solid fa-house-chimney-user"></i> COMUNIDAD</span>
+                <div class="brand-titles">
+                    <h1>
+                        <span class="title-desktop">Guía de Alojamientos — Tucumán Sur</span>
+                        <span class="title-mobile">Guía Tucumán Sur</span>
+                    </h1>
+                    <p>Monteros, Capitán Cáceres, Concepción y Corredor Ruta 38 / RP 325</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button type="button" class="btn-inst-center" id="btnFlyInstituto" title="Centrar mapa en el INSTRIPEPI (Capitán Cáceres)">
+                    <i class="fa-solid fa-location-crosshairs"></i>
+                    <span>INSTRIPEPI</span>
+                </button>
+                <button type="button" class="btn-publish-cta" id="btnAbrirPublicar">
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span class="cta-desktop">Publicar mi alquiler</span>
+                    <span class="cta-mobile">Publicar</span>
+                </button>
+                <a href="admin.html" class="btn-admin-link" title="Panel de Administración">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- 2. CARTEL VISIBLE ANTIFRAUDE -->
+        <div class="antifraud-banner" role="alert">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>
+                <strong>Aviso Antifraude:</strong> No transfieras señas por adelantado sin confirmar por videollamada o conocer el lugar.
+            </span>
+        </div>
+
+        <!-- 3. ÁREA DE TRABAJO DIVIDIDA (PANEL LATERAL + MAPA LEAFLET) -->
+        <main class="workspace" id="workspaceContainer">
+            <!-- PANEL LATERAL IZQUIERDO: FILTROS + TARJETAS + PIE COMUNITARIO -->
+            <aside class="sidebar" aria-label="Filtros y listado de alojamientos">
+                <section class="filter-panel" id="filterPanel">
+                    <!-- Buscador rápido + botón Filtros colapsable en celular -->
+                    <div class="search-bar-row">
+                        <div class="search-input-wrap">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="search" id="filtroTexto" placeholder="Buscar barrio, calle, anfitrión o servicio..." autocomplete="off">
+                        </div>
+                        <button type="button" class="btn-toggle-filters-mobile" id="btnToggleFiltrosMobile" aria-expanded="false" aria-controls="panelFiltrosColapsable">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span id="lblBtnFiltrosMobile">Filtros</span>
+                        </button>
+                        <button type="button" class="btn-clear-filters" id="btnLimpiarFiltros" title="Restablecer todos los filtros">
+                            <i class="fa-solid fa-rotate-left"></i> <span class="lbl-limpiar-txt">Limpiar</span>
+                        </button>
+                    </div>
+
+                    <!-- Contenedor desplegable en móvil (< 768px) y fijo en escritorio -->
+                    <div class="collapsible-filters" id="panelFiltrosColapsable">
+                        <!-- Selectores: Localidad, Modalidad y Género -->
+                        <div class="filters-grid">
+                            <div class="filter-group">
+                                <label for="filtroLocalidad"><i class="fa-solid fa-location-dot"></i> Localidad</label>
+                                <select id="filtroLocalidad" class="filter-select">
+                                    <option value="Todas">Todas las localidades</option>
+                                    <option value="Capitán Cáceres">Capitán Cáceres</option>
+                                    <option value="El Cercado">El Cercado</option>
+                                    <option value="Sargento Moya">Sargento Moya</option>
+                                    <option value="Los Sosa">Los Sosa</option>
+                                    <option value="Monteros">Monteros</option>
+                                    <option value="Santa Lucía">Santa Lucía</option>
+                                    <option value="Acheral">Acheral</option>
+                                    <option value="Concepción">Concepción</option>
+                                    <option value="Alto Verde">Alto Verde</option>
+                                </select>
+                            </div>
+
+                            <div class="filter-group">
+                                <label for="filtroModalidad"><i class="fa-solid fa-calendar-week"></i> Modalidad</label>
+                                <select id="filtroModalidad" class="filter-select">
+                                    <option value="Todas">Todas</option>
+                                    <option value="Previo al ingreso">Previo al ingreso</option>
+                                    <option value="Puerta Franca">Puerta Franca</option>
+                                    <option value="Mensual">Mensual</option>
+                                </select>
+                            </div>
+
+                            <div class="filter-group">
+                                <label for="filtroGenero"><i class="fa-solid fa-user-group"></i> Género</label>
+                                <select id="filtroGenero" class="filter-select">
+                                    <option value="Todos">Todos</option>
+                                    <option value="Varones">Varones</option>
+                                    <option value="Mujeres">Mujeres</option>
+                                    <option value="Mixto">Mixto</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Chips rápidos de Servicios Clave -->
+                        <div class="service-filter-chips" aria-label="Filtrar por servicios">
+                            <button type="button" class="service-chip-btn" data-srv="deja_ropa_lv">
+                                <i class="fa-solid fa-shirt"></i> Deja ropa L-V
+                            </button>
+                            <button type="button" class="service-chip-btn" data-srv="tiene_lavarropas">
+                                <i class="fa-solid fa-soap"></i> Lavarropas
+                            </button>
+                            <button type="button" class="service-chip-btn" data-srv="acceso_madrugada">
+                                <i class="fa-solid fa-clock"></i> Acceso madrugada
+                            </button>
+                            <button type="button" class="service-chip-btn" data-srv="tiene_wifi">
+                                <i class="fa-solid fa-wifi"></i> Wi-Fi
+                            </button>
+                            <button type="button" class="service-chip-btn" data-srv="tiene_aire_ventilador">
+                                <i class="fa-solid fa-fan"></i> Aire/Ventilador
+                            </button>
+                            <button type="button" class="service-chip-btn" data-srv="tiene_cochera">
+                                <i class="fa-solid fa-motorcycle"></i> Cochera
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Barra de conteo y ordenamiento -->
+                <div class="results-bar">
+                    <span id="contadorResultados">Cargando alojamientos...</span>
+                    <div class="sort-control-wrap">
+                        <label for="ordenResultados" title="Ordenar resultados">
+                            <i class="fa-solid fa-arrow-down-short-wide"></i>
+                            <span class="sort-lbl-txt">Ordenar:</span>
+                        </label>
+                        <select id="ordenResultados" class="sort-select" aria-label="Ordenar alojamientos">
+                            <option value="distancia" selected>Más cerca del INSTRIPEPI</option>
+                            <option value="precio_asc">Menor precio</option>
+                            <option value="plazas_desc">Más plazas disponibles</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Lista desplazable de tarjetas -->
+                <div class="cards-list" id="listaAlojamientos">
+                    <div class="state-box">
+                        <i class="fa-solid fa-circle-notch fa-spin"></i>
+                        <h3>Conectando con la Guía Comunitaria...</h3>
+                        <p>Consultando alojamientos habilitados cerca de Capitán Cáceres.</p>
+                    </div>
+                </div>
+
+                <!-- Pie de página aclarando guía comunitaria independiente -->
+                <footer class="community-footer">
+                    <strong>Guía Comunitaria Informativa Independiente</strong> — Espacio colaborativo entre vecinos de Monteros, Capitán Cáceres, Concepción y alrededores. Sin vínculo comercial, intermediación ni afiliación institucional.
+                </footer>
+            </aside>
+
+            <!-- PANEL DERECHO: MAPA INTERACTIVO LEAFLET -->
+            <section class="map-pane" aria-label="Mapa interactivo de alojamientos">
+                <div id="mainMap"></div>
+                <div class="map-floating-controls">
+                    <button type="button" class="btn-map-tool toggle-zonas active" id="btnToggleZonasHabituales" aria-pressed="true" title="Activar o desactivar capa orientativa de zonas habituales de alquiler">
+                        <span class="toggle-dot" aria-hidden="true"></span>
+                        <i class="fa-solid fa-bullseye"></i>
+                        <span>Zonas habituales</span>
+                    </button>
+                    <button type="button" class="btn-map-tool" id="btnToggleCapasMapa" title="Alternar entre Mapa Callejero y Vista Satelital">
+                        <i class="fa-solid fa-satellite"></i>
+                        <span id="lblCapaMapa">Vista Satélite</span>
+                    </button>
+                    <button type="button" class="btn-map-tool" id="btnVerTodoCorredor" title="Ver todos los alojamientos filtrados">
+                        <i class="fa-solid fa-expand"></i>
+                        <span>Ver todos</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- BARRA INFERIOR MOBILE-FIRST (CONMUTADOR LISTA / MAPA) -->
+        <nav class="mobile-tab-bar" aria-label="Cambiar vista en móvil">
+            <button type="button" class="mobile-tab-btn active" id="tabMobileLista">
+                <i class="fa-solid fa-list-ul"></i>
+                <span id="lblMobileLista">Lista</span>
+            </button>
+            <button type="button" class="mobile-tab-btn" id="tabMobileMapa">
+                <i class="fa-solid fa-map-location-dot"></i>
+                <span>Ver Mapa</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- =======================================================================
+         MODAL FORMULARIO: "PUBLICAR MI ALQUILER" (SIN REGISTRO PARA EL VECINO)
+         ======================================================================= -->
+    <div class="modal-overlay" id="modalPublicar" role="dialog" aria-modal="true" aria-labelledby="tituloModalPublicar">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2 id="tituloModalPublicar">
+                    <i class="fa-solid fa-house-medical"></i>
+                    Publicar mi alquiler en la Guía Comunitaria
+                </h2>
+                <button type="button" class="btn-modal-close" id="btnCerrarPublicar" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="formPublicarAlquiler" class="modal-body" autocomplete="off">
+                <div class="antifraud-banner" style="border-radius: 8px; border: 1px solid rgba(251, 191, 36, 0.45);">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>Publicación <strong>100% gratuita y sin crear cuenta</strong>. Tu aviso quedará <em>Pendiente</em> hasta que el administrador verifique los datos.</span>
+                </div>
+
+                <!-- 1. Datos principales -->
+                <div class="form-section-box">
+                    <div class="form-section-title">
+                        <i class="fa-solid fa-address-card"></i> 1. Información del Alojamiento y Contacto
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="field-group">
+                            <label for="pubTitulo">Título del anuncio <span class="req">*</span></label>
+                            <input type="text" id="pubTitulo" class="field-input" required maxlength="90" placeholder="Ej: Habitaciones Familia Rojas a 3 cuadras">
+                        </div>
+                        <div class="field-group">
+                            <label for="pubPropietario">Nombre del propietario / anfitrión <span class="req">*</span></label>
+                            <input type="text" id="pubPropietario" class="field-input" required maxlength="80" placeholder="Ej: Marta Rojas">
+                        </div>
+                    </div>
+
+                    <div class="form-grid-3">
+                        <div class="field-group">
+                            <label for="pubWhatsapp">WhatsApp de contacto <span class="req">*</span></label>
+                            <input type="tel" id="pubWhatsapp" class="field-input" required maxlength="25" placeholder="Ej: 3865 412345">
+                            <span class="field-hint">Con código de área, sin 0 ni 15.</span>
+                        </div>
+                        <div class="field-group">
+                            <label for="pubLocalidad">Localidad <span class="req">*</span></label>
+                            <select id="pubLocalidad" class="field-select" required>
+                                <option value="Capitán Cáceres">Capitán Cáceres</option>
+                                <option value="El Cercado">El Cercado</option>
+                                <option value="Sargento Moya">Sargento Moya</option>
+                                <option value="Los Sosa">Los Sosa</option>
+                                <option value="Monteros">Monteros</option>
+                                <option value="Santa Lucía">Santa Lucía</option>
+                                <option value="Acheral">Acheral</option>
+                                <option value="Concepción">Concepción</option>
+                                <option value="Alto Verde">Alto Verde</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label for="pubPrecio">Precio orientativo <span class="req">*</span></label>
+                            <input type="text" id="pubPrecio" class="field-input" required maxlength="60" placeholder="Ej: $15.000 por finde / A convenir">
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="pubDireccion">Dirección o referencia para llegar <span class="req">*</span></label>
+                        <input type="text" id="pubDireccion" class="field-input" required maxlength="140" placeholder="Ej: Calle principal frente a la plaza de Capitán Cáceres, portón verde">
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="field-group">
+                            <label for="pubModalidad">Modalidad principal <span class="req">*</span></label>
+                            <select id="pubModalidad" class="field-select" required>
+                                <option value="Puerta Franca">Puerta Franca (fines de semana / francos)</option>
+                                <option value="Previo al ingreso">Previo al ingreso (exámenes / incorporación)</option>
+                                <option value="Mensual">Mensual (estadía permanente)</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label for="pubGenero">Género admitido <span class="req">*</span></label>
+                            <select id="pubGenero" class="field-select" required>
+                                <option value="Mixto">Mixto (habitaciones/sectores separados o familiar)</option>
+                                <option value="Varones">Solo Varones</option>
+                                <option value="Mujeres">Solo Mujeres</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="field-group">
+                            <label for="pubPlazasDisp">Plazas disponibles hoy <span class="req">*</span></label>
+                            <input type="number" id="pubPlazasDisp" class="field-input" required min="1" max="50" value="2">
+                        </div>
+                        <div class="field-group">
+                            <label for="pubPlazasTot">Capacidad total de plazas</label>
+                            <input type="number" id="pubPlazasTot" class="field-input" min="1" max="50" value="2">
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="pubDescripcion">Descripción y comodidades adicionales</label>
+                        <textarea id="pubDescripcion" class="field-textarea" rows="3" maxlength="600" placeholder="Contá cómo es el lugar: baño compartido o privado, uso de cocina/heladera, ropa de cama, horarios, distancia caminando al Instituto..."></textarea>
+                    </div>
+                </div>
+
+                <!-- 2. Servicios clave -->
+                <div class="form-section-box">
+                    <div class="form-section-title">
+                        <i class="fa-solid fa-list-check"></i> 2. Servicios Clave para Aspirantes y Familias
+                    </div>
+                    <div class="services-check-grid">
+                        <label class="srv-check-item">
+                            <input type="checkbox" id="chkDejaRopa">
+                            <span><i class="fa-solid fa-shirt" style="color:#34d399;"></i> Deja ropa L-V</span>
+                        </label>
+                        <label class="srv-check-item">
+                            <input type="checkbox" id="chkLavarropas">
+                            <span><i class="fa-solid fa-soap" style="color:#38bdf8;"></i> Lavarropas</span>
+                        </label>
+                        <label class="srv-check-item">
+                            <input type="checkbox" id="chkMadrugada">
+                            <span><i class="fa-solid fa-clock" style="color:#fbbf24;"></i> Acceso madrugada</span>
+                        </label>
+                        <label class="srv-check-item">
+                            <input type="checkbox" id="chkWifi">
+                            <span><i class="fa-solid fa-wifi" style="color:#a78bfa;"></i> Wi-Fi</span>
+                        </label>
+                        <label class="srv-check-item">
+                            <input type="checkbox" id="chkAire">
+                            <span><i class="fa-solid fa-fan" style="color:#7dd3fc;"></i> Aire / Ventilador</span>
+                        </label>
+                        <label class="srv-check-item">
+                            <input type="checkbox" id="chkCochera">
+                            <span><i class="fa-solid fa-motorcycle" style="color:#fcd34d;"></i> Cochera / Guarda moto</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 3. Ubicación exacta en el mapa (Pin arrastrable) -->
+                <div class="form-section-box">
+                    <div class="form-section-title">
+                        <i class="fa-solid fa-map-pin"></i> 3. Ubicación en el Mapa (Arrastrá el pin amarillo o tocá tu casa)
+                    </div>
+                    <div class="picker-toolbar">
+                        <span class="coords-readout" id="coordsReadout">Lat: -27.19150, Lng: -65.60620</span>
+                        <button type="button" class="btn-gps-locate" id="btnUsarMiGps">
+                            <i class="fa-solid fa-location-arrow"></i> Usar mi GPS actual
+                        </button>
+                    </div>
+                    <div id="pickerMap"></div>
+                    <input type="hidden" id="pubLatitud" value="-27.19150">
+                    <input type="hidden" id="pubLongitud" value="-65.60620">
+                </div>
+
+                <!-- 4. Fotos con compresión automática Canvas -->
+                <div class="form-section-box">
+                    <div class="form-section-title">
+                        <i class="fa-solid fa-camera"></i> 4. Fotos del Lugar (Hasta 4 fotos — Compresión automática)
+                    </div>
+                    <div class="photo-dropzone" id="zonaSubidaFotos">
+                        <i class="fa-solid fa-cloud-arrow-up" style="font-size: 24px; color: #38bdf8; margin-bottom: 5px;"></i>
+                        <div style="font-weight: 700; font-size: 12.5px; color: #e2e8f0;">Tocá aquí para elegir hasta 4 fotos desde tu celular o PC</div>
+                        <div style="font-size: 11px; color: #94a3b8; margin-top: 2px;">Se optimizan automáticamente en tu navegador (máx. ~250 KB c/u) para subir rápido incluso con poca señal.</div>
+                        <input type="file" id="inputFotos" accept="image/*" multiple style="display: none;">
+                    </div>
+                    <div class="photo-previews-grid" id="contenedorPreviewsFotos"></div>
+                </div>
+
+                <!-- 5. Dato de verificación privado -->
+                <div class="private-verification-box">
+                    <div class="form-section-title" style="color: #7dd3fc;">
+                        <i class="fa-solid fa-user-lock"></i> 5. Dato Privado de Verificación Antifraude <span style="color:#f87171;">*</span>
+                    </div>
+                    <div class="private-lock-note">
+                        <i class="fa-solid fa-lock"></i>
+                        <span><strong>Confidencial — NO se muestra al público:</strong> Este dato solo lo lee el administrador para confirmar que sos vecino real antes de aprobar el aviso (ej: tu DNI, referencia de vecino conocido en Capitán Cáceres o horario para confirmar por videollamada).</span>
+                    </div>
+                    <input type="text" id="pubDatoPrivado" class="field-input" required maxlength="220" placeholder="Ej: DNI 28.XXX.XXX - Vecina al lado de almacén Don Carlos, disponible para videollamada">
+                </div>
+            </form>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" id="btnCancelarPublicar">Cancelar</button>
+                <button type="submit" form="formPublicarAlquiler" class="btn-primary-submit" id="btnEnviarPublicacion">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Enviar para revisión</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VISOR LIGHTBOX DE FOTOS -->
+    <div class="lightbox-overlay" id="lightboxModal">
+        <img src="" alt="Foto ampliada del alojamiento" class="lightbox-img" id="lightboxImg">
+        <div class="lightbox-controls">
+            <button type="button" class="btn-secondary" id="btnLightboxPrev"><i class="fa-solid fa-chevron-left"></i> Anterior</button>
+            <span id="lightboxCounter" style="font-size: 12.5px; font-weight: 700; color: #cbd5e1;">1 / 1</span>
+            <button type="button" class="btn-secondary" id="btnLightboxNext">Siguiente <i class="fa-solid fa-chevron-right"></i></button>
+            <button type="button" class="btn-secondary" id="btnLightboxClose" style="border-color:#ef4444; color:#fca5a5;"><i class="fa-solid fa-xmark"></i> Cerrar</button>
+        </div>
+    </div>
+
+    <!-- NOTIFICACIONES TOAST -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- LIBRERÍAS EXTERNAS (CDN OFICIALES PARA GITHUB PAGES) -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="app.js?v=1.5"></script>
+</body>
+</html>
